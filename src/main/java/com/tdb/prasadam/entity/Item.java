@@ -26,15 +26,21 @@ public class Item {
     private String name;
     private BigDecimal price;
     private boolean active;
+    private Integer dailyLimit;
 
-    public Item(Long templeId, String name, BigDecimal price, boolean active) {
+    public Item(Long templeId, String name, BigDecimal price, boolean active, Integer dailyLimit) {
         this.templeId = templeId;
-        update(name, price, active);
+        update(name, price, active, dailyLimit);
     }
 
-    public final void update(String name, BigDecimal price, boolean active) {
+    public final void update(String name, BigDecimal price, boolean active, Integer dailyLimit) {
         this.name = name;
         this.price = price.setScale(2, RoundingMode.UNNECESSARY);
         this.active = active;
+        this.dailyLimit = dailyLimit;
+    }
+
+    public void removeDailyLimit() {
+        this.dailyLimit = null;
     }
 }
