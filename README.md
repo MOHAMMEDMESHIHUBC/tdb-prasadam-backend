@@ -30,6 +30,21 @@ The API listens on `http://localhost:8080`. The H2 console is at `http://localho
 Tests use an in-memory H2 database, and Liquibase applies the schema migrations.
 `./mvnw verify` also writes a JaCoCo coverage report to `target/site/jacoco/index.html`.
 
+## API
+
+| Method and path | What it does |
+|---|---|
+| `POST /api/temples/{templeId}/items` | Create an item: name, price, active flag and optional daily limit |
+| `GET /api/temples/{templeId}/items` | List a temple's items |
+| `GET /api/temples/{templeId}/items/{itemId}` | Get one item |
+| `PUT /api/temples/{templeId}/items/{itemId}` | Update an item |
+| `DELETE /api/temples/{templeId}/items/{itemId}/daily-limit` | Remove an item's daily limit |
+| `POST /api/temples/{templeId}/orders` | Place an order. The server calculates the total and enforces daily limits |
+| `GET /api/orders/{orderId}` | Get an order by id |
+| `GET /api/temples/{templeId}/orders` | Search orders by `collectionDate`, `status` and `phone`, with `page` (from 1) and `size` (up to 100) |
+
+Two temples are created at startup, with ids 1 and 2.
+
 ## Try the API with Bruno
 
 The `bruno/` folder is a [Bruno](https://www.usebruno.com) collection. Start the app, open the folder in Bruno, choose the
@@ -62,4 +77,6 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request and every
 
 | Problem | PR |
 |---|---|
-| _One row per problem in the spec, added as each PR is opened._ | |
+| P1: Items and Orders API | [#4](https://github.com/MOHAMMEDMESHIHUBC/tdb-prasadam-backend/pull/4) |
+| P2: Order Search | [#6](https://github.com/MOHAMMEDMESHIHUBC/tdb-prasadam-backend/pull/6) |
+| P3: Daily Limits | [#8](https://github.com/MOHAMMEDMESHIHUBC/tdb-prasadam-backend/pull/8) |
