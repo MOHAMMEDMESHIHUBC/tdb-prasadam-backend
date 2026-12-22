@@ -1,0 +1,23 @@
+spring:
+  datasource:
+    # In-memory H2 per test JVM; DB_CLOSE_DELAY keeps it alive across connections in the pool.
+    url: jdbc:h2:mem:prasadam_test;MODE=PostgreSQL;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  liquibase:
+    enabled: true
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+  h2:
+    console:
+      enabled: false
+
+app:
+  business-zone: Asia/Kolkata

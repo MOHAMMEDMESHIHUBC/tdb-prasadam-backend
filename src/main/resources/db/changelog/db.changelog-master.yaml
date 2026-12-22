@@ -1,0 +1,2 @@
+# Lists every changeset file in the order it runs. Add new files at the end; never edit a merged one.
+databaseChangeLog: []

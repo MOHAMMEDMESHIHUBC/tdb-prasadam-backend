@@ -1,0 +1,22 @@
+target/
+data/
+*.mv.db
+*.trace.db
+*.log
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets / local overrides
+.env
+application-local.yml
+.claude/settings.local.json
