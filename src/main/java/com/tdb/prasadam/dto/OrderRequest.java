@@ -1,6 +1,5 @@
 package com.tdb.prasadam.dto;
 
-import com.tdb.prasadam.service.PhoneNumbers;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;

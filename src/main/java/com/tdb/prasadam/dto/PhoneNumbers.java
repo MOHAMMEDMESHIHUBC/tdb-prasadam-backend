@@ -1,4 +1,4 @@
-package com.tdb.prasadam.service;
+package com.tdb.prasadam.dto;
 
 /** Indian mobile numbers: 10 digits starting 6-9, optionally written with +91 or 0 in front. */
 public final class PhoneNumbers {
