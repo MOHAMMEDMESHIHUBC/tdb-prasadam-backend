@@ -1,0 +1,27 @@
+meta {
+  name: Create item with daily limit 2
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/temples/{{templeId}}/items
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Payasam {{uniqueSuffix}}",
+    "price": 80.50,
+    "dailyLimit": 2
+  }
+}
+
+vars:post-response {
+  cancelItemId: res.body.id
+}
+
+assert {
+  res.status: eq 201
+}
