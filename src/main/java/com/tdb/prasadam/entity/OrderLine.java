@@ -11,7 +11,6 @@ import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
 
-/** One item in an order. Name and price are copied from the item so the order keeps what the devotee agreed to. */
 @Entity
 @Table(name = "order_lines")
 public class OrderLine {
@@ -31,7 +30,6 @@ public class OrderLine {
     private BigDecimal lineTotal;
 
     protected OrderLine() {
-        // for JPA
     }
 
     OrderLine(PrasadamOrder order, Item item, int quantity) {

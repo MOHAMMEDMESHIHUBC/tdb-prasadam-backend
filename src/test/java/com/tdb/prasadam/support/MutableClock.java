@@ -5,7 +5,6 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 
-/** A clock that stands still at an IST time chosen by the test. */
 public class MutableClock extends Clock {
 
     public static final ZoneId IST = ZoneId.of("Asia/Kolkata");

@@ -2,7 +2,6 @@ package com.tdb.prasadam.exception;
 
 import org.springframework.http.HttpStatus;
 
-/** A request the service refuses for a known reason, carrying the HTTP status to answer with. */
 public class ApiException extends RuntimeException {
 
     private final HttpStatus status;

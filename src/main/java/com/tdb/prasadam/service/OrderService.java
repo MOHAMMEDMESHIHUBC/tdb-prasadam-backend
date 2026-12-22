@@ -43,7 +43,6 @@ public class OrderService {
         requireNotInPast(request.collectionDate());
         Map<Long, Item> itemsById = loadOrderableItems(templeId, request.lines());
 
-        // The column keeps microseconds; truncate here so placing and reading an order show the same time.
         PrasadamOrder order = new PrasadamOrder(templeId, request.devoteeName().trim(),
                 PhoneNumbers.normalise(request.phone()), request.collectionCounter().trim(),
                 request.collectionDate(), clock.instant().truncatedTo(ChronoUnit.MICROS));
@@ -60,7 +59,6 @@ public class OrderService {
                 .orElseThrow(() -> ApiException.notFound("Order " + orderId + " not found"));
     }
 
-    /** The clock runs in IST, so an order at 00:15 IST can't be for the day that has just ended. */
     private void requireNotInPast(LocalDate collectionDate) {
         if (collectionDate.isBefore(LocalDate.now(clock))) {
             throw ApiException.badRequest("collectionDate " + collectionDate + " is in the past");

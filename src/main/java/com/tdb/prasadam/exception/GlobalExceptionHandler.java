@@ -23,10 +23,6 @@ import java.time.Instant;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/**
- * Turns every exception into an ApiError. The base class recognises Spring's own exceptions
- * (bad JSON, wrong method, unknown URL, ...) and passes them all through handleExceptionInternal.
- */
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
@@ -43,7 +39,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return respond(ex.getStatus(), ex.getMessage(), request.getRequestURI(), List.of(), HttpHeaders.EMPTY);
     }
 
-    /** Last line of defence, e.g. two requests creating the same item name at the same moment. */
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Object> handleDataConflict(DataIntegrityViolationException ex, HttpServletRequest request) {
         log.warn("Database constraint rejected {} {}", request.getMethod(), request.getRequestURI(), ex);
@@ -73,7 +68,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                     .map(error -> new ApiError.FieldError(error.getField(), error.getDefaultMessage()))
                     .toList();
         }
-        // A value of the wrong type, e.g. "collectionDate": "tomorrow". Name the field that failed to parse.
         if (ex.getCause() instanceof JsonMappingException mapping && !mapping.getPath().isEmpty()) {
             return List.of(new ApiError.FieldError(jsonPath(mapping), "has an invalid value or format"));
         }

@@ -17,7 +17,6 @@ public class Temple {
     private String name;
 
     protected Temple() {
-        // for JPA
     }
 
     public Temple(String name) {

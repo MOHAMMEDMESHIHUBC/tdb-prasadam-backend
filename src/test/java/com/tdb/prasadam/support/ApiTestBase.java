@@ -22,7 +22,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Shared setup: the clock stands at 10:00 IST on TODAY, and every test gets its own temple, so tests never collide. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(ApiTestBase.FixedTime.class)

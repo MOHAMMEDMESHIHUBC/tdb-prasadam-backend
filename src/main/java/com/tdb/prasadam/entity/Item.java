@@ -23,7 +23,6 @@ public class Item {
     private boolean active;
 
     protected Item() {
-        // for JPA
     }
 
     public Item(Long templeId, String name, BigDecimal price, boolean active) {
@@ -33,7 +32,6 @@ public class Item {
 
     public final void update(String name, BigDecimal price, boolean active) {
         this.name = name;
-        // Validation allows at most 2 decimals, so this only pads 100 to 100.00 and never rounds.
         this.price = price.setScale(2, RoundingMode.UNNECESSARY);
         this.active = active;
     }

@@ -19,7 +19,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Named PrasadamOrder because "Order" is a reserved word in JPQL. */
 @Entity
 @Table(name = "orders")
 public class PrasadamOrder {
@@ -46,7 +45,6 @@ public class PrasadamOrder {
     private List<OrderLine> lines = new ArrayList<>();
 
     protected PrasadamOrder() {
-        // for JPA
     }
 
     public PrasadamOrder(Long templeId, String devoteeName, String phone, String collectionCounter,
@@ -61,7 +59,6 @@ public class PrasadamOrder {
         this.total = BigDecimal.ZERO.setScale(2);
     }
 
-    /** Adds a line and its amount, so the total always equals the sum of the lines. */
     public void addLine(Item item, int quantity) {
         OrderLine line = new OrderLine(this, item, quantity);
         lines.add(line);

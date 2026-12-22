@@ -10,7 +10,6 @@ import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 import java.util.List;
 
-/** There is no total here on purpose: the server calculates it, and one sent by a client is ignored. */
 public record OrderRequest(
         @NotBlank @Size(max = 100) String devoteeName,
         @NotNull @Pattern(regexp = PhoneNumbers.PATTERN, message = PhoneNumbers.MESSAGE) String phone,

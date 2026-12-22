@@ -8,7 +8,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Errors raised by our code and by Spring itself must all have the same JSON shape. */
 class ErrorFormatTest extends ApiTestBase {
 
     @Test
