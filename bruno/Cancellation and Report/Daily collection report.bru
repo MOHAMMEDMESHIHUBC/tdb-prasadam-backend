@@ -1,0 +1,32 @@
+meta {
+  name: Daily collection report
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/temples/{{templeId}}/reports/daily-collection?date={{today}}
+  body: none
+  auth: none
+}
+
+params:query {
+  date: {{today}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.date: eq {{today}}
+}
+
+tests {
+  test("total equals the sum of the items", function () {
+    const paise = res.body.items.reduce((sum, item) => sum + Math.round(item.amount * 100), 0);
+    expect(Math.round(res.body.totalAmount * 100)).to.equal(paise);
+  });
+  test("cancelled order is not counted", function () {
+    const item = res.body.items.find((i) => i.itemId === bru.getVar("cancelItemId"));
+    expect(item.quantity).to.equal(2);
+    expect(item.amount).to.equal(161);
+  });
+}

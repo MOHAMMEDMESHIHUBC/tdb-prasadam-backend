@@ -8,6 +8,7 @@ import com.tdb.prasadam.dto.PageResponse;
 import com.tdb.prasadam.dto.PhoneNumbers;
 import com.tdb.prasadam.entity.Item;
 import com.tdb.prasadam.entity.OrderLine;
+import com.tdb.prasadam.entity.OrderStatus;
 import com.tdb.prasadam.entity.PrasadamOrder;
 import com.tdb.prasadam.exception.ApiException;
 import com.tdb.prasadam.repository.DailyUsageRepository;
@@ -68,9 +69,32 @@ public class OrderService {
 
     @Transactional(readOnly = true)
     public OrderResponse get(Long orderId) {
+        return OrderResponse.from(find(orderId));
+    }
+
+    @Transactional
+    public OrderResponse cancel(Long orderId) {
+        PrasadamOrder order = find(orderId);
+        if (order.getStatus() == OrderStatus.PLACED && order.getCollectionDate().isBefore(LocalDate.now(clock))) {
+            throw ApiException.conflict("Order " + orderId + " can't be cancelled after its collection date "
+                    + order.getCollectionDate());
+        }
+        List<OrderLine> lines = linesInItemOrder(order);
+        if (orders.cancelIfPlaced(orderId) == 1) {
+            for (OrderLine line : lines) {
+                dailyUsage.release(line.getItemId(), order.getCollectionDate(), line.getQuantity());
+            }
+        }
+        return OrderResponse.from(find(orderId));
+    }
+
+    private PrasadamOrder find(Long orderId) {
         return orders.findById(orderId)
-                .map(OrderResponse::from)
                 .orElseThrow(() -> ApiException.notFound("Order " + orderId + " not found"));
+    }
+
+    private static List<OrderLine> linesInItemOrder(PrasadamOrder order) {
+        return order.getLines().stream().sorted(Comparator.comparing(OrderLine::getItemId)).toList();
     }
 
     @Transactional(readOnly = true)
@@ -99,8 +123,7 @@ public class OrderService {
     }
 
     private void reserveDailyLimits(PrasadamOrder order) {
-        List<OrderLine> inItemOrder = order.getLines().stream().sorted(Comparator.comparing(OrderLine::getItemId)).toList();
-        for (OrderLine line : inItemOrder) {
+        for (OrderLine line : linesInItemOrder(order)) {
             if (!dailyUsage.reserve(line.getItemId(), order.getCollectionDate(), line.getQuantity())) {
                 long left = dailyUsage.remaining(line.getItemId(), order.getCollectionDate());
                 throw ApiException.conflict(line.getItemName() + " has " + (left == 0 ? "none" : "only " + left)

@@ -41,7 +41,9 @@ Tests use an in-memory H2 database, and Liquibase applies the schema migrations.
 | `DELETE /api/temples/{templeId}/items/{itemId}/daily-limit` | Remove an item's daily limit |
 | `POST /api/temples/{templeId}/orders` | Place an order. The server calculates the total and enforces daily limits |
 | `GET /api/orders/{orderId}` | Get an order by id |
+| `POST /api/orders/{orderId}/cancel` | Cancel an order and free its daily limit |
 | `GET /api/temples/{templeId}/orders` | Search orders by `collectionDate`, `status` and `phone`, with `page` (from 1) and `size` (up to 100) |
+| `GET /api/temples/{templeId}/reports/daily-collection?date=` | Total amount, and quantity and amount per item, for orders placed on that IST date |
 
 Two temples are created at startup, with ids 1 and 2.
 
@@ -69,6 +71,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request and every
 
 ## Conventions
 
+- The version is in `version.properties` and `pom.xml`; every PR raises it in both and adds an entry to `CHANGELOG.md`.
 - Timestamps are stored in UTC. Business dates use the zone in `app.business-zone` (`Asia/Kolkata`).
 - Liquibase owns the schema: `src/main/resources/db/changelog/db.changelog-master.yaml` includes numbered SQL changesets from `changes/`. Hibernate only validates it.
 - Every error response uses one JSON shape.
@@ -80,3 +83,4 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request and every
 | P1: Items and Orders API | [#4](https://github.com/MOHAMMEDMESHIHUBC/tdb-prasadam-backend/pull/4) |
 | P2: Order Search | [#6](https://github.com/MOHAMMEDMESHIHUBC/tdb-prasadam-backend/pull/6) |
 | P3: Daily Limits | [#8](https://github.com/MOHAMMEDMESHIHUBC/tdb-prasadam-backend/pull/8) |
+| P4: Cancellation and Daily Collection | [#10](https://github.com/MOHAMMEDMESHIHUBC/tdb-prasadam-backend/pull/10) |

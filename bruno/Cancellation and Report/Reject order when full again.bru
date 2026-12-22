@@ -1,0 +1,27 @@
+meta {
+  name: Reject order when full again
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/temples/{{templeId}}/orders
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "devoteeName": "Anjali Nair",
+    "phone": "9876543210",
+    "collectionCounter": "Pamba",
+    "collectionDate": "{{tomorrow}}",
+    "lines": [
+      { "itemId": {{cancelItemId}}, "quantity": 2 }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 409
+}

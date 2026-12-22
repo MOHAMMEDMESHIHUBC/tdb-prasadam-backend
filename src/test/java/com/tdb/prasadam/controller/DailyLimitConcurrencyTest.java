@@ -40,6 +40,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class DailyLimitConcurrencyTest {
 
     private static final int REQUESTS = 20;
+    private static final int OK = 200;
     private static final int CREATED = 201;
     private static final int CONFLICT = 409;
 
@@ -66,7 +67,7 @@ class DailyLimitConcurrencyTest {
     void exactlyFiveOfTwentySimultaneousOrdersSucceed() throws Exception {
         long aravana = createItem("Aravana", 5);
 
-        List<Integer> statuses = fireTogether(List.of(port), i -> new String[]{line(aravana, 1)});
+        List<Integer> statuses = placeTogether(List.of(port), i -> new String[]{line(aravana, 1)});
 
         assertFilledExactly(statuses, aravana, 5);
     }
@@ -77,7 +78,7 @@ class DailyLimitConcurrencyTest {
         try (var second = new SpringApplicationBuilder(PrasadamApplication.class).run("--server.port=0")) {
             int secondPort = second.getEnvironment().getRequiredProperty("local.server.port", Integer.class);
 
-            List<Integer> statuses = fireTogether(List.of(port, secondPort), i -> new String[]{line(aravana, 1)});
+            List<Integer> statuses = placeTogether(List.of(port, secondPort), i -> new String[]{line(aravana, 1)});
 
             assertFilledExactly(statuses, aravana, 5);
         }
@@ -88,12 +89,27 @@ class DailyLimitConcurrencyTest {
         long aravana = createItem("Aravana", 10);
         long appam = createItem("Appam", 10);
 
-        List<Integer> statuses = fireTogether(List.of(port), i -> i % 2 == 0
+        List<Integer> statuses = placeTogether(List.of(port), i -> i % 2 == 0
                 ? new String[]{line(aravana, 1), line(appam, 1)}
                 : new String[]{line(appam, 1), line(aravana, 1)});
 
         assertFilledExactly(statuses, aravana, 10);
         assertFilledExactly(statuses, appam, 10);
+    }
+
+    @Test
+    void simultaneousCancellationsFreeTheLimitOnlyOnce() throws Exception {
+        long aravana = createItem("Aravana", 5);
+        String orders = "/api/temples/" + templeId + "/orders";
+        String location = http.postForLocation(orders, jsonRequest(orderJson("9876543210", date, line(aravana, 2))))
+                .toString();
+        http.postForLocation(orders, jsonRequest(orderJson("9876543210", date, line(aravana, 3))));
+
+        List<Integer> statuses = fireTogether(i -> "http://localhost:" + port + location + "/cancel",
+                i -> jsonRequest(""));
+
+        assertThat(statuses).containsOnly(OK).hasSize(REQUESTS);
+        assertThat(reserved(aravana)).isEqualTo(3);
     }
 
     private long createItem(String name, int dailyLimit) {
@@ -105,21 +121,35 @@ class DailyLimitConcurrencyTest {
         assertThat(Collections.frequency(statuses, CONFLICT)).isEqualTo(REQUESTS - limit);
         assertThat(jdbc.queryForObject("SELECT SUM(quantity) FROM order_lines WHERE item_id = ?", Integer.class, itemId))
                 .isEqualTo(limit);
-        assertThat(jdbc.queryForObject("SELECT reserved FROM item_daily_usage WHERE item_id = ?", Integer.class, itemId))
-                .isEqualTo(limit);
+        assertThat(reserved(itemId)).isEqualTo(limit);
     }
 
-    private List<Integer> fireTogether(List<Integer> ports, IntFunction<String[]> linesOf) throws Exception {
+    private Integer reserved(long itemId) {
+        return jdbc.queryForObject("SELECT reserved FROM item_daily_usage WHERE item_id = ?", Integer.class, itemId);
+    }
+
+    private static HttpEntity<String> jsonRequest(String body) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        return new HttpEntity<>(body, headers);
+    }
+
+    private List<Integer> placeTogether(List<Integer> ports, IntFunction<String[]> linesOf) throws Exception {
+        return fireTogether(
+                i -> "http://localhost:" + ports.get(i % ports.size()) + "/api/temples/" + templeId + "/orders",
+                i -> jsonRequest(orderJson("9876543210", date, linesOf.apply(i))));
+    }
+
+    private List<Integer> fireTogether(IntFunction<String> urlOf, IntFunction<HttpEntity<String>> requestOf)
+            throws Exception {
         CountDownLatch ready = new CountDownLatch(REQUESTS);
         CountDownLatch start = new CountDownLatch(1);
         ExecutorService pool = Executors.newFixedThreadPool(REQUESTS);
         try {
             List<Future<Integer>> responses = new ArrayList<>();
             for (int i = 0; i < REQUESTS; i++) {
-                String url = "http://localhost:" + ports.get(i % ports.size()) + "/api/temples/" + templeId + "/orders";
-                HttpHeaders headers = new HttpHeaders();
-                headers.setContentType(MediaType.APPLICATION_JSON);
-                HttpEntity<String> request = new HttpEntity<>(orderJson("9876543210", date, linesOf.apply(i)), headers);
+                String url = urlOf.apply(i);
+                HttpEntity<String> request = requestOf.apply(i);
                 responses.add(pool.submit(() -> {
                     ready.countDown();
                     start.await();

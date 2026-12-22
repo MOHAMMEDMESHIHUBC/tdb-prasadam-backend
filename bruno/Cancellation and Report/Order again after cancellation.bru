@@ -1,0 +1,28 @@
+meta {
+  name: Order again after cancellation
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/temples/{{templeId}}/orders
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "devoteeName": "Anjali Nair",
+    "phone": "9876543210",
+    "collectionCounter": "Pamba",
+    "collectionDate": "{{tomorrow}}",
+    "lines": [
+      { "itemId": {{cancelItemId}}, "quantity": 2 }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.total: eq 161
+}
