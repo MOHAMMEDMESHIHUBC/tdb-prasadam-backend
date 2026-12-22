@@ -36,6 +36,17 @@ public class DailyUsageRepository {
         return updated == 1;
     }
 
+    public void release(Long itemId, LocalDate collectionDate, int quantity) {
+        jdbc.sql("""
+                        UPDATE item_daily_usage
+                        SET reserved = reserved - :quantity
+                        WHERE item_id = :itemId AND collection_date = :collectionDate""")
+                .param("itemId", itemId)
+                .param("collectionDate", collectionDate)
+                .param("quantity", quantity)
+                .update();
+    }
+
     public long remaining(Long itemId, LocalDate collectionDate) {
         return jdbc.sql("""
                         SELECT COALESCE(GREATEST(i.daily_limit - u.reserved, 0), 0)
