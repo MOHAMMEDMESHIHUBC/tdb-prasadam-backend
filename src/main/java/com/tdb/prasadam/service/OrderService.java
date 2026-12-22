@@ -102,8 +102,9 @@ public class OrderService {
         List<OrderLine> inItemOrder = order.getLines().stream().sorted(Comparator.comparing(OrderLine::getItemId)).toList();
         for (OrderLine line : inItemOrder) {
             if (!dailyUsage.reserve(line.getItemId(), order.getCollectionDate(), line.getQuantity())) {
-                throw ApiException.conflict("Not enough " + line.getItemName() + " left for " + order.getCollectionDate()
-                        + ": the order would exceed its daily limit");
+                long left = dailyUsage.remaining(line.getItemId(), order.getCollectionDate());
+                throw ApiException.conflict(line.getItemName() + " has " + (left == 0 ? "none" : "only " + left)
+                        + " left for " + order.getCollectionDate() + " under its daily limit");
             }
         }
     }

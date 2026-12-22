@@ -22,9 +22,11 @@ class DailyLimitTest extends ApiTestBase {
 
         order(TOMORROW, line(aravana, 2))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message", containsString("daily limit")));
+                .andExpect(jsonPath("$.message", containsString("Aravana has only 1 left for " + TOMORROW)));
         order(TOMORROW, line(aravana, 1)).andExpect(status().isCreated());
-        order(TOMORROW, line(aravana, 1)).andExpect(status().isConflict());
+        order(TOMORROW, line(aravana, 1))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message", containsString("Aravana has none left for " + TOMORROW)));
     }
 
     @Test

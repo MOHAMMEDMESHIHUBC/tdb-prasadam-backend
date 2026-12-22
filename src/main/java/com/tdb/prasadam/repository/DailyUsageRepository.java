@@ -35,4 +35,16 @@ public class DailyUsageRepository {
                 .update();
         return updated == 1;
     }
+
+    public long remaining(Long itemId, LocalDate collectionDate) {
+        return jdbc.sql("""
+                        SELECT COALESCE(GREATEST(i.daily_limit - u.reserved, 0), 0)
+                        FROM items i
+                        JOIN item_daily_usage u ON u.item_id = i.id
+                        WHERE i.id = :itemId AND u.collection_date = :collectionDate""")
+                .param("itemId", itemId)
+                .param("collectionDate", collectionDate)
+                .query(Long.class)
+                .single();
+    }
 }
