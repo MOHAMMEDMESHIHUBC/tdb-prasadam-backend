@@ -3,7 +3,7 @@ spring:
     name: tdb-prasadam-backend
   datasource:
     # File-based H2 so data survives restarts during manual testing. Tests override this with an in-memory DB.
-    url: jdbc:h2:file:./data/prasadam;MODE=PostgreSQL;DEFAULT_NULL_ORDERING=HIGH
+    url: jdbc:h2:file:./data/prasadam;MODE=PostgreSQL;DEFAULT_NULL_ORDERING=HIGH;LOCK_TIMEOUT=10000
     username: sa
     password: ""
   jpa:

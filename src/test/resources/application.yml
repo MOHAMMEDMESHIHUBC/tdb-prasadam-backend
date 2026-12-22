@@ -1,7 +1,7 @@
 spring:
   datasource:
     # In-memory H2 per test JVM; DB_CLOSE_DELAY keeps it alive across connections in the pool.
-    url: jdbc:h2:mem:prasadam_test;MODE=PostgreSQL;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    url: jdbc:h2:mem:prasadam_test;MODE=PostgreSQL;DEFAULT_NULL_ORDERING=HIGH;LOCK_TIMEOUT=10000;DB_CLOSE_DELAY=-1
     username: sa
     password: ""
   jpa:
