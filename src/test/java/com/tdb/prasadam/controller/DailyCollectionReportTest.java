@@ -1,11 +1,15 @@
 package com.tdb.prasadam.controller;
 
 import com.tdb.prasadam.support.ApiTestBase;
+import com.tdb.prasadam.support.SqlRecorder;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.ResultActions;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -15,6 +19,11 @@ class DailyCollectionReportTest extends ApiTestBase {
 
     private static final String PHONE = "9876543210";
     private static final String YESTERDAY = "2026-12-21";
+
+    @Autowired
+    private JdbcTemplate jdbc;
+    @Autowired
+    private SqlRecorder sql;
 
     @Test
     void totalEqualsTheSumOfTheItemsToThePaisa() throws Exception {
@@ -85,6 +94,24 @@ class DailyCollectionReportTest extends ApiTestBase {
     @Test
     void unknownTempleIsNotFound() throws Exception {
         getJson("/api/temples/999999/reports/daily-collection?date=" + TODAY).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void reportReadsOnlyThatDaysOrdersFromItsIndex() throws Exception {
+        jdbc.update("""
+                INSERT INTO orders (temple_id, devotee_name, phone, collection_counter, collection_date, status,
+                                    total, created_at)
+                SELECT ?, 'Devotee', '9876543210', 'Pamba', DATE '2027-01-01', 'PLACED', 100,
+                       DATEADD(HOUR, -x, TIMESTAMP WITH TIME ZONE '2026-12-22 10:00:00+05:30')
+                FROM SYSTEM_RANGE(1, 3000)""", templeId);
+        sql.clear();
+        report(TODAY).andExpect(status().isOk());
+
+        String search = sql.statements().stream().filter(s -> s.contains("order_lines")).findFirst().orElseThrow();
+        String plan = jdbc.queryForObject("EXPLAIN " + search, String.class, templeId,
+                "2026-12-22 00:00:00+05:30", "2026-12-23 00:00:00+05:30");
+
+        assertThat(plan).contains("PUBLIC.IDX_ORDERS_TEMPLE_CREATED_AT:").doesNotContain("tableScan");
     }
 
     private void order(String... lines) throws Exception {
