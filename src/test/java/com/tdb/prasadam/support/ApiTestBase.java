@@ -81,17 +81,23 @@ public abstract class ApiTestBase {
                 {"name": "%s", "price": %s}""".formatted(name, price)).andExpect(status().isCreated()));
     }
 
+    protected long createLimitedItem(String name, int dailyLimit) throws Exception {
+        return idOf(postJson(itemsUrl(), """
+                {"name": "%s", "price": 100, "dailyLimit": %d}""".formatted(name, dailyLimit))
+                .andExpect(status().isCreated()));
+    }
+
     protected long placeOrder(String phone, String collectionDate, long itemId, int quantity) throws Exception {
         return idOf(postJson(ordersUrl(), orderJson(phone, collectionDate, line(itemId, quantity)))
                 .andExpect(status().isCreated()));
     }
 
-    protected static String line(long itemId, int quantity) {
+    public static String line(long itemId, int quantity) {
         return """
                 {"itemId": %d, "quantity": %d}""".formatted(itemId, quantity);
     }
 
-    protected static String orderJson(String phone, String collectionDate, String... lines) {
+    public static String orderJson(String phone, String collectionDate, String... lines) {
         return """
                 {"devoteeName": "Anjali Nair", "phone": "%s", "collectionCounter": "Pamba",
                  "collectionDate": "%s", "lines": [%s]}""".formatted(phone, collectionDate, String.join(",", lines));

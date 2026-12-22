@@ -27,7 +27,8 @@ public class ItemService {
         String name = request.name().trim();
         requireNameIsFree(templeId, name, null);
         boolean active = request.active() == null || request.active();
-        return ItemResponse.from(items.save(new Item(templeId, name, request.price(), active)));
+        return ItemResponse.from(items.save(new Item(templeId, name, request.price(), active,
+                request.dailyLimit())));
     }
 
     @Transactional
@@ -36,8 +37,14 @@ public class ItemService {
         String name = request.name().trim();
         requireNameIsFree(templeId, name, itemId);
         boolean active = request.active() == null ? item.isActive() : request.active();
-        item.update(name, request.price(), active);
+        Integer dailyLimit = request.dailyLimit() == null ? item.getDailyLimit() : request.dailyLimit();
+        item.update(name, request.price(), active, dailyLimit);
         return ItemResponse.from(item);
+    }
+
+    @Transactional
+    public void removeDailyLimit(Long templeId, Long itemId) {
+        find(templeId, itemId).removeDailyLimit();
     }
 
     @Transactional(readOnly = true)

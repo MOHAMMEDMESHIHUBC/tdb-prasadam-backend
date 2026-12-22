@@ -7,8 +7,10 @@ import com.tdb.prasadam.dto.OrderSearchRequest;
 import com.tdb.prasadam.dto.PageResponse;
 import com.tdb.prasadam.dto.PhoneNumbers;
 import com.tdb.prasadam.entity.Item;
+import com.tdb.prasadam.entity.OrderLine;
 import com.tdb.prasadam.entity.PrasadamOrder;
 import com.tdb.prasadam.exception.ApiException;
+import com.tdb.prasadam.repository.DailyUsageRepository;
 import com.tdb.prasadam.repository.ItemRepository;
 import com.tdb.prasadam.repository.OrderRepository;
 import org.springframework.data.domain.PageRequest;
@@ -20,6 +22,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -35,12 +38,15 @@ public class OrderService {
     private final OrderRepository orders;
     private final ItemRepository items;
     private final TempleService temples;
+    private final DailyUsageRepository dailyUsage;
     private final Clock clock;
 
-    public OrderService(OrderRepository orders, ItemRepository items, TempleService temples, Clock clock) {
+    public OrderService(OrderRepository orders, ItemRepository items, TempleService temples,
+                        DailyUsageRepository dailyUsage, Clock clock) {
         this.orders = orders;
         this.items = items;
         this.temples = temples;
+        this.dailyUsage = dailyUsage;
         this.clock = clock;
     }
 
@@ -56,6 +62,7 @@ public class OrderService {
         for (OrderLineRequest line : request.lines()) {
             order.addLine(itemsById.get(line.itemId()), line.quantity());
         }
+        reserveDailyLimits(order);
         return OrderResponse.from(orders.save(order));
     }
 
@@ -89,6 +96,17 @@ public class OrderService {
         }
         columns.add("id");
         return Sort.by(columns.toArray(String[]::new));
+    }
+
+    private void reserveDailyLimits(PrasadamOrder order) {
+        List<OrderLine> inItemOrder = order.getLines().stream().sorted(Comparator.comparing(OrderLine::getItemId)).toList();
+        for (OrderLine line : inItemOrder) {
+            if (!dailyUsage.reserve(line.getItemId(), order.getCollectionDate(), line.getQuantity())) {
+                long left = dailyUsage.remaining(line.getItemId(), order.getCollectionDate());
+                throw ApiException.conflict(line.getItemName() + " has " + (left == 0 ? "none" : "only " + left)
+                        + " left for " + order.getCollectionDate() + " under its daily limit");
+            }
+        }
     }
 
     private void requireNotInPast(LocalDate collectionDate) {

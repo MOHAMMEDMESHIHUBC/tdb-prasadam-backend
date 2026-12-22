@@ -1,0 +1,27 @@
+meta {
+  name: Order 4 of 5
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/temples/{{templeId}}/orders
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "devoteeName": "Anjali Nair",
+    "phone": "9876543210",
+    "collectionCounter": "Pamba",
+    "collectionDate": "{{tomorrow}}",
+    "lines": [
+      { "itemId": {{limitedItemId}}, "quantity": 4 }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 201
+}

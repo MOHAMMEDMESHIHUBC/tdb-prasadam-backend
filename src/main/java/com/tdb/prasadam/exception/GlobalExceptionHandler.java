@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.TransientDataAccessException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -45,6 +46,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         log.warn("Database constraint rejected {} {}", request.getMethod(), request.getRequestURI(), ex);
         return respond(HttpStatus.CONFLICT, "The request conflicts with existing data", request.getRequestURI(),
                 List.of(), HttpHeaders.EMPTY);
+    }
+
+    @ExceptionHandler(TransientDataAccessException.class)
+    public ResponseEntity<Object> handleTemporaryFailure(TransientDataAccessException ex, HttpServletRequest request) {
+        log.warn("Temporary database failure on {} {}", request.getMethod(), request.getRequestURI(), ex);
+        return respond(HttpStatus.SERVICE_UNAVAILABLE, "Too many orders at the moment, please try again",
+                request.getRequestURI(), List.of(), HttpHeaders.EMPTY);
     }
 
     @ExceptionHandler(Exception.class)

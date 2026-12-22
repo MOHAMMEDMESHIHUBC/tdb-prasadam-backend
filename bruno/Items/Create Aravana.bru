@@ -12,13 +12,14 @@ post {
 
 body:json {
   {
-    "name": "Aravana {{runId}}",
+    "name": "Aravana {{uniqueSuffix}}",
     "price": 100
   }
 }
 
 vars:post-response {
   aravanaId: res.body.id
+  aravanaName: res.body.name
 }
 
 assert {
