@@ -1,0 +1,150 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+
+# A newer push to the same PR cancels the run in progress.
+concurrency:
+  # Description edits get their own group, so they never cancel a running build.
+  group: ci-${{ github.event.pull_request.number || github.ref }}-${{ github.event.action == 'edited' && 'edit' || 'code' }}
+  # Never cancel on main: every merge commit must be verified.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build & test
+    # A PR description edit does not change code: skip the build for it.
+    if: github.event.action != 'edited'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Compile, run tests, check coverage report
+        run: ./mvnw -B -ntp verify
+
+      - name: Test summary
+        if: always()
+        run: |
+          shopt -s nullglob
+          files=(target/surefire-reports/TEST-*.xml)
+          if [ ${#files[@]} -eq 0 ]; then echo "No test reports found" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          tests=0; failures=0; errors=0; skipped=0
+          for f in "${files[@]}"; do
+            line=$(grep -m1 -o '<testsuite [^>]*>' "$f" || true)
+            # A missing attribute counts as 0, so the arithmetic below never breaks.
+            get() { v=$(echo "$line" | grep -o " $1=\"[0-9]*\"" | grep -o '[0-9]*' || true); echo "${v:-0}"; }
+            tests=$((tests + $(get tests))); failures=$((failures + $(get failures)))
+            errors=$((errors + $(get errors))); skipped=$((skipped + $(get skipped)))
+          done
+          {
+            echo "### Tests"
+            echo "| Total | Failed | Errors | Skipped |"
+            echo "|---|---|---|---|"
+            echo "| $tests | $failures | $errors | $skipped |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ -f target/site/jacoco/jacoco.csv ]; then
+            awk -F, 'NR>1 { m+=$8; c+=$9 } END { if (m+c>0) printf "### Line coverage\n%.1f%% (%d of %d lines)\n", 100*c/(m+c), c, m+c }' \
+              target/site/jacoco/jacoco.csv >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload test and coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: |
+            target/surefire-reports/
+            target/site/jacoco/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  secret-scan:
+    name: Secret scan
+    if: github.event.action != 'edited'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # Third-party action: pinned to a commit SHA so a moved tag cannot change what runs.
+      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  pr-hygiene:
+    name: PR hygiene
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: PR description follows the template
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          missing=0
+          for h in "## Problem" "## Assumptions" "## Decisions & trade-offs" "## How to test"; do
+            if ! printf '%s\n' "$PR_BODY" | grep -qF "$h"; then
+              echo "::error::PR description is missing the '$h' section"; missing=1
+            fi
+          done
+          # Every PR is tracked by an issue.
+          if ! printf '%s\n' "$PR_BODY" | grep -qiE '(close[sd]?|fix(e[sd])?|resolve[sd]?) #[0-9]+'; then
+            echo "::error::PR description must link its issue, e.g. 'Closes #12'"; missing=1
+          fi
+          # Each section must hold more than the template's HTML comment.
+          empty=$(printf '%s\n' "$PR_BODY" | tr -d '\r' | perl -0pe 's/<!--.*?-->//gs' | awk '
+            /^## / { sec = $0; sub(/[[:space:]]+$/, "", sec); seen[sec] = 1; next }
+            sec != "" && /[^[:space:]]/ { content[sec] = 1 }
+            END {
+              n = split("## Problem|## Assumptions|## Decisions & trade-offs|## How to test", req, "|")
+              for (i = 1; i <= n; i++) if ((req[i] in seen) && !(req[i] in content)) print req[i]
+            }')
+          while IFS= read -r h; do
+            [ -n "$h" ] && { echo "::error::PR description section '$h' is empty"; missing=1; }
+          done <<< "$empty"
+          exit $missing
+
+      - name: Commit messages are meaningful
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          bad=0
+          while IFS= read -r subject; do
+            lower=$(printf '%s' "$subject" | tr '[:upper:]' '[:lower:]' | sed 's/[[:space:][:punct:]]*$//')
+            if printf '%s' "$lower" | grep -qE '^(fix|fixes|fixed|changes|change|wip|final|update|updates|test|tests|minor|misc|temp|tmp)$' \
+               || [ ${#subject} -lt 5 ]; then
+              echo "::error::Vague commit message: '$subject'"; bad=1
+            fi
+          done < <(git log --no-merges --format=%s "$BASE_SHA..$HEAD_SHA")
+          exit $bad
+
+  dependency-review:
+    name: Dependency review
+    if: github.event_name == 'pull_request' && github.event.action != 'edited'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high

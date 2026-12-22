@@ -1,5 +1,7 @@
 # tdb-prasadam-backend
 
+[![CI](https://github.com/MOHAMMEDMESHIHUBC/tdb-prasadam-backend/actions/workflows/ci.yml/badge.svg)](https://github.com/MOHAMMEDMESHIHUBC/tdb-prasadam-backend/actions/workflows/ci.yml)
+
 Prasadam pre-order service for a temple board
 
 **Stack:** Java 17, Spring Boot 3.5, Spring Data JPA, Liquibase, H2 (embedded).
@@ -26,6 +28,18 @@ The API listens on `http://localhost:8080`. The H2 console is at `http://localho
 ```
 
 Tests use an in-memory H2 database, and Liquibase applies the schema migrations.
+`./mvnw verify` also writes a JaCoCo coverage report to `target/site/jacoco/index.html`.
+
+## CI
+
+GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request and every push to `main`:
+
+| Job | What it checks |
+|---|---|
+| Build & test | `./mvnw verify` on JDK 17. A summary of test counts and coverage goes to the run page, and the reports are uploaded as artifacts. |
+| Secret scan | Gitleaks scans the full history for committed credentials. |
+| PR hygiene | The PR description links its issue (`Closes #N`) and has all template sections, and no commit message is vague (`fix`, `wip`, `final`, …). |
+| Dependency review | The PR adds no dependency with a known high-severity vulnerability. |
 
 ## Conventions
 
