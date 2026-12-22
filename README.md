@@ -4,7 +4,7 @@
 
 Prasadam pre-order service for a temple board
 
-**Stack:** Java 17, Spring Boot 3.5, Spring Data JPA, Liquibase, H2 (embedded).
+**Stack:** Java 17, Spring Boot 3.5, Spring Data JPA, Liquibase, Lombok, H2 (embedded).
 
 ## Prerequisites
 
@@ -29,6 +29,17 @@ The API listens on `http://localhost:8080`. The H2 console is at `http://localho
 
 Tests use an in-memory H2 database, and Liquibase applies the schema migrations.
 `./mvnw verify` also writes a JaCoCo coverage report to `target/site/jacoco/index.html`.
+
+## Try the API with Bruno
+
+The `bruno/` folder is a [Bruno](https://www.usebruno.com) collection. Start the app, open the folder in Bruno, choose the
+**Local** environment and run the collection. Every request checks its own response, and the collection can be run again
+without resetting the database. From the command line:
+
+```bash
+cd bruno
+npx @usebruno/cli run -r --env Local
+```
 
 ## CI
 

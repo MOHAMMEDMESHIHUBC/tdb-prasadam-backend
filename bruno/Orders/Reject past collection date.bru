@@ -1,0 +1,28 @@
+meta {
+  name: Reject past collection date
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/temples/{{templeId}}/orders
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "devoteeName": "Anjali Nair",
+    "phone": "9876543210",
+    "collectionCounter": "Pamba",
+    "collectionDate": "{{yesterday}}",
+    "lines": [
+      { "itemId": {{aravanaId}}, "quantity": 1 }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 400
+  res.body.message: contains in the past
+}
