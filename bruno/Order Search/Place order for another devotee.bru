@@ -1,0 +1,27 @@
+meta {
+  name: Place order for another devotee
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/temples/{{templeId}}/orders
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "devoteeName": "Ravi Menon",
+    "phone": "9123456780",
+    "collectionCounter": "Sannidhanam",
+    "collectionDate": "{{tomorrow}}",
+    "lines": [
+      { "itemId": {{aravanaId}}, "quantity": 1 }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 201
+}

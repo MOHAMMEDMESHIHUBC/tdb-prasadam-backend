@@ -1,0 +1,23 @@
+meta {
+  name: Second page
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/temples/{{templeId}}/orders?page=2&size=1
+  body: none
+  auth: none
+}
+
+params:query {
+  page: 2
+  size: 1
+}
+
+assert {
+  res.status: eq 200
+  res.body.content: length 1
+  res.body.page: eq 2
+  res.body.hasPrevious: eq true
+}

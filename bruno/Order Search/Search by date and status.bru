@@ -1,0 +1,22 @@
+meta {
+  name: Search by date and status
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/temples/{{templeId}}/orders?collectionDate={{tomorrow}}&status=PLACED
+  body: none
+  auth: none
+}
+
+params:query {
+  collectionDate: {{tomorrow}}
+  status: PLACED
+}
+
+assert {
+  res.status: eq 200
+  res.body.content[0].status: eq PLACED
+  res.body.content[0].collectionDate: eq {{tomorrow}}
+}
