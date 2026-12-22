@@ -10,6 +10,9 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -21,6 +24,8 @@ import java.util.List;
 
 @Entity
 @Table(name = "orders")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class PrasadamOrder {
 
     @Id
@@ -44,9 +49,6 @@ public class PrasadamOrder {
     @OrderBy("id")
     private List<OrderLine> lines = new ArrayList<>();
 
-    protected PrasadamOrder() {
-    }
-
     public PrasadamOrder(Long templeId, String devoteeName, String phone, String collectionCounter,
                          LocalDate collectionDate, Instant createdAt) {
         this.templeId = templeId;
@@ -63,42 +65,6 @@ public class PrasadamOrder {
         OrderLine line = new OrderLine(this, item, quantity);
         lines.add(line);
         total = total.add(line.getLineTotal());
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public Long getTempleId() {
-        return templeId;
-    }
-
-    public String getDevoteeName() {
-        return devoteeName;
-    }
-
-    public String getPhone() {
-        return phone;
-    }
-
-    public String getCollectionCounter() {
-        return collectionCounter;
-    }
-
-    public LocalDate getCollectionDate() {
-        return collectionDate;
-    }
-
-    public OrderStatus getStatus() {
-        return status;
-    }
-
-    public BigDecimal getTotal() {
-        return total;
-    }
-
-    public Instant getCreatedAt() {
-        return createdAt;
     }
 
     public List<OrderLine> getLines() {

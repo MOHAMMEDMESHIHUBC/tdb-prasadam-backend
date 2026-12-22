@@ -5,9 +5,14 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "temples")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Temple {
 
     @Id
@@ -16,18 +21,7 @@ public class Temple {
 
     private String name;
 
-    protected Temple() {
-    }
-
     public Temple(String name) {
         this.name = name;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
     }
 }

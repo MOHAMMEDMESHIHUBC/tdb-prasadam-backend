@@ -8,11 +8,16 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 
 @Entity
 @Table(name = "order_lines")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class OrderLine {
 
     @Id
@@ -29,9 +34,6 @@ public class OrderLine {
     private int quantity;
     private BigDecimal lineTotal;
 
-    protected OrderLine() {
-    }
-
     OrderLine(PrasadamOrder order, Item item, int quantity) {
         this.order = order;
         this.itemId = item.getId();
@@ -39,25 +41,5 @@ public class OrderLine {
         this.unitPrice = item.getPrice();
         this.quantity = quantity;
         this.lineTotal = unitPrice.multiply(BigDecimal.valueOf(quantity));
-    }
-
-    public Long getItemId() {
-        return itemId;
-    }
-
-    public String getItemName() {
-        return itemName;
-    }
-
-    public BigDecimal getUnitPrice() {
-        return unitPrice;
-    }
-
-    public int getQuantity() {
-        return quantity;
-    }
-
-    public BigDecimal getLineTotal() {
-        return lineTotal;
     }
 }

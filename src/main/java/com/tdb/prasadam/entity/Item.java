@@ -5,12 +5,17 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 @Entity
 @Table(name = "items")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Item {
 
     @Id
@@ -22,9 +27,6 @@ public class Item {
     private BigDecimal price;
     private boolean active;
 
-    protected Item() {
-    }
-
     public Item(Long templeId, String name, BigDecimal price, boolean active) {
         this.templeId = templeId;
         update(name, price, active);
@@ -34,25 +36,5 @@ public class Item {
         this.name = name;
         this.price = price.setScale(2, RoundingMode.UNNECESSARY);
         this.active = active;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public Long getTempleId() {
-        return templeId;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public BigDecimal getPrice() {
-        return price;
-    }
-
-    public boolean isActive() {
-        return active;
     }
 }
