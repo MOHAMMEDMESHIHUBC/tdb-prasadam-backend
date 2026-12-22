@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -40,6 +41,15 @@ class OrderSearchTest extends ApiTestBase {
         assertThat(idsOf("?phone=" + ANJALI)).containsExactly(first, second);
         assertThat(idsOf("?phone=0" + ANJALI)).containsExactly(first, second);
         assertThat(idsOf("?phone=9000000000")).isEmpty();
+    }
+
+    @Test
+    void phoneSearchAcceptsCountryCodeWhosePlusArrivedAsASpace() throws Exception {
+        long order = placeOrder(ANJALI, TODAY, item, 1);
+
+        mvc.perform(get(ordersUrl()).param("phone", " 91" + ANJALI))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(order));
     }
 
     @Test

@@ -18,8 +18,12 @@ public record OrderSearchRequest(
     private static final int DEFAULT_SIZE = 20;
 
     public OrderSearchRequest {
-        phone = phone == null || phone.isBlank() ? null : phone;
+        phone = phone == null || phone.isBlank() ? null : restoreUnencodedPlus(phone);
         page = page == null ? 1 : page;
         size = size == null ? DEFAULT_SIZE : size;
+    }
+
+    private static String restoreUnencodedPlus(String phone) {
+        return phone.startsWith(" ") ? "+" + phone.substring(1) : phone;
     }
 }
