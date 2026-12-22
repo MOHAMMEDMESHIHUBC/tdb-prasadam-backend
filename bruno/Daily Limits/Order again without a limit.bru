@@ -1,0 +1,27 @@
+meta {
+  name: Order again without a limit
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/temples/{{templeId}}/orders
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "devoteeName": "Anjali Nair",
+    "phone": "9876543210",
+    "collectionCounter": "Pamba",
+    "collectionDate": "{{tomorrow}}",
+    "lines": [
+      { "itemId": {{limitedItemId}}, "quantity": 1 }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 201
+}
