@@ -7,7 +7,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
@@ -24,13 +23,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import(ApiTestBase.FixedTime.class)
+@Import({ApiTestBase.FixedTime.class, SqlRecorder.class})
 public abstract class ApiTestBase {
 
     protected static final String TODAY = "2026-12-22";
     protected static final String TOMORROW = "2026-12-23";
 
-    @TestConfiguration
     static class FixedTime {
         @Bean
         @Primary
@@ -81,6 +79,11 @@ public abstract class ApiTestBase {
     protected long createItem(String name, String price) throws Exception {
         return idOf(postJson(itemsUrl(), """
                 {"name": "%s", "price": %s}""".formatted(name, price)).andExpect(status().isCreated()));
+    }
+
+    protected long placeOrder(String phone, String collectionDate, long itemId, int quantity) throws Exception {
+        return idOf(postJson(ordersUrl(), orderJson(phone, collectionDate, line(itemId, quantity)))
+                .andExpect(status().isCreated()));
     }
 
     protected static String line(long itemId, int quantity) {

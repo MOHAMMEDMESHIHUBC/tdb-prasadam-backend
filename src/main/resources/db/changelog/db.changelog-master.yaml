@@ -4,3 +4,5 @@ databaseChangeLog:
       file: db/changelog/changes/001-create-temples-and-items.sql
   - include:
       file: db/changelog/changes/002-create-orders.sql
+  - include:
+      file: db/changelog/changes/003-add-order-search-indexes.sql

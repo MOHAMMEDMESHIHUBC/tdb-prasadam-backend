@@ -1,0 +1,20 @@
+meta {
+  name: Reject page zero
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/temples/{{templeId}}/orders?page=0
+  body: none
+  auth: none
+}
+
+params:query {
+  page: 0
+}
+
+assert {
+  res.status: eq 400
+  res.body.fieldErrors[0].field: eq page
+}

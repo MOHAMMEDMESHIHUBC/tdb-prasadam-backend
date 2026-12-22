@@ -1,0 +1,23 @@
+meta {
+  name: First page
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/temples/{{templeId}}/orders?page=1&size=1
+  body: none
+  auth: none
+}
+
+params:query {
+  page: 1
+  size: 1
+}
+
+assert {
+  res.status: eq 200
+  res.body.content: length 1
+  res.body.hasNext: eq true
+  res.body.hasPrevious: eq false
+}

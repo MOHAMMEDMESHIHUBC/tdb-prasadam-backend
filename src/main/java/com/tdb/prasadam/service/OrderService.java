@@ -3,24 +3,31 @@ package com.tdb.prasadam.service;
 import com.tdb.prasadam.dto.OrderLineRequest;
 import com.tdb.prasadam.dto.OrderRequest;
 import com.tdb.prasadam.dto.OrderResponse;
+import com.tdb.prasadam.dto.OrderSearchRequest;
+import com.tdb.prasadam.dto.PageResponse;
 import com.tdb.prasadam.dto.PhoneNumbers;
 import com.tdb.prasadam.entity.Item;
 import com.tdb.prasadam.entity.PrasadamOrder;
 import com.tdb.prasadam.exception.ApiException;
 import com.tdb.prasadam.repository.ItemRepository;
 import com.tdb.prasadam.repository.OrderRepository;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+
+import static com.tdb.prasadam.repository.OrderSpecifications.matching;
 
 @Service
 public class OrderService {
@@ -57,6 +64,31 @@ public class OrderService {
         return orders.findById(orderId)
                 .map(OrderResponse::from)
                 .orElseThrow(() -> ApiException.notFound("Order " + orderId + " not found"));
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<OrderResponse> search(Long templeId, OrderSearchRequest request) {
+        temples.requireTemple(templeId);
+        String phone = request.phone() == null ? null : PhoneNumbers.normalise(request.phone());
+        PageRequest page = PageRequest.of(request.page() - 1, request.size(), oldestFirstInIndexOrder(request));
+        return PageResponse.from(
+                orders.findAll(matching(templeId, request.collectionDate(), request.status(), phone), page),
+                OrderResponse::from);
+    }
+
+    private static Sort oldestFirstInIndexOrder(OrderSearchRequest request) {
+        List<String> columns = new ArrayList<>(List.of("templeId"));
+        if (request.collectionDate() != null) {
+            columns.add("collectionDate");
+        }
+        if (request.status() != null) {
+            columns.add("status");
+        }
+        if (request.phone() != null) {
+            columns.add("phone");
+        }
+        columns.add("id");
+        return Sort.by(columns.toArray(String[]::new));
     }
 
     private void requireNotInPast(LocalDate collectionDate) {

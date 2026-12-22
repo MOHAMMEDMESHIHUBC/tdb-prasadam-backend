@@ -1,0 +1,21 @@
+meta {
+  name: Search by phone
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/temples/{{templeId}}/orders?phone=9123456780
+  body: none
+  auth: none
+}
+
+params:query {
+  phone: 9123456780
+}
+
+assert {
+  res.status: eq 200
+  res.body.content[0].phone: eq "9123456780"
+  res.body.content[0].devoteeName: eq Ravi Menon
+}
