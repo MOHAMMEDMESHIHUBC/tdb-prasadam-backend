@@ -70,6 +70,18 @@ class OrderControllerTest extends ApiTestBase {
     }
 
     @Test
+    void createdAtIsTheSameWhenPlacedAndWhenReadBack() throws Exception {
+        long item = createItem("Aravana", "100");
+        clock.setIst(TODAY + "T10:00:00.123456789");
+        String expected = TODAY + "T04:30:00.123456Z";
+
+        long order = idOf(postJson(ordersUrl(), orderJson(PHONE, TOMORROW, line(item, 1)))
+                .andExpect(jsonPath("$.createdAt").value(expected)));
+
+        getJson("/api/orders/" + order).andExpect(jsonPath("$.createdAt").value(expected));
+    }
+
+    @Test
     void paiseAreAddedExactly() throws Exception {
         long item = createItem("Appam", "0.10");
 

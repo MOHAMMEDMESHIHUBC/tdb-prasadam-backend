@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -41,9 +42,10 @@ public class OrderService {
         requireNotInPast(request.collectionDate());
         Map<Long, Item> itemsById = loadOrderableItems(templeId, request.lines());
 
+        // The column keeps microseconds; truncate here so placing and reading an order show the same time.
         PrasadamOrder order = new PrasadamOrder(templeId, request.devoteeName().trim(),
                 PhoneNumbers.normalise(request.phone()), request.collectionCounter().trim(),
-                request.collectionDate(), clock.instant());
+                request.collectionDate(), clock.instant().truncatedTo(ChronoUnit.MICROS));
         for (OrderLineRequest line : request.lines()) {
             order.addLine(itemsById.get(line.itemId()), line.quantity());
         }
