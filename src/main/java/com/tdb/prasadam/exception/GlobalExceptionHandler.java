@@ -27,6 +27,7 @@ import java.util.stream.Collectors;
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+    private static final String INVALID_VALUE = "has an invalid value or format";
 
     private final Clock clock;
 
@@ -65,11 +66,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     private static List<ApiError.FieldError> fieldErrors(Exception ex) {
         if (ex instanceof MethodArgumentNotValidException invalid) {
             return invalid.getBindingResult().getFieldErrors().stream()
-                    .map(error -> new ApiError.FieldError(error.getField(), error.getDefaultMessage()))
+                    .map(error -> new ApiError.FieldError(error.getField(),
+                            error.isBindingFailure() ? INVALID_VALUE : error.getDefaultMessage()))
                     .toList();
         }
         if (ex.getCause() instanceof JsonMappingException mapping && !mapping.getPath().isEmpty()) {
-            return List.of(new ApiError.FieldError(jsonPath(mapping), "has an invalid value or format"));
+            return List.of(new ApiError.FieldError(jsonPath(mapping), INVALID_VALUE));
         }
         return List.of();
     }

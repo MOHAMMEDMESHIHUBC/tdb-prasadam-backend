@@ -13,6 +13,7 @@ import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -47,6 +48,7 @@ public class PrasadamOrder {
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.PERSIST)
     @OrderBy("id")
+    @BatchSize(size = 100)
     private List<OrderLine> lines = new ArrayList<>();
 
     public PrasadamOrder(Long templeId, String devoteeName, String phone, String collectionCounter,

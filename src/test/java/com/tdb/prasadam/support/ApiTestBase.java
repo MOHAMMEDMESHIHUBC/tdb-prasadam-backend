@@ -83,6 +83,11 @@ public abstract class ApiTestBase {
                 {"name": "%s", "price": %s}""".formatted(name, price)).andExpect(status().isCreated()));
     }
 
+    protected long placeOrder(String phone, String collectionDate, long itemId, int quantity) throws Exception {
+        return idOf(postJson(ordersUrl(), orderJson(phone, collectionDate, line(itemId, quantity)))
+                .andExpect(status().isCreated()));
+    }
+
     protected static String line(long itemId, int quantity) {
         return """
                 {"itemId": %d, "quantity": %d}""".formatted(itemId, quantity);

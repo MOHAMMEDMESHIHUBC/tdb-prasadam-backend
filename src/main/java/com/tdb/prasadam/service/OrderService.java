@@ -3,12 +3,16 @@ package com.tdb.prasadam.service;
 import com.tdb.prasadam.dto.OrderLineRequest;
 import com.tdb.prasadam.dto.OrderRequest;
 import com.tdb.prasadam.dto.OrderResponse;
+import com.tdb.prasadam.dto.OrderSearchRequest;
+import com.tdb.prasadam.dto.PageResponse;
 import com.tdb.prasadam.dto.PhoneNumbers;
 import com.tdb.prasadam.entity.Item;
 import com.tdb.prasadam.entity.PrasadamOrder;
 import com.tdb.prasadam.exception.ApiException;
 import com.tdb.prasadam.repository.ItemRepository;
 import com.tdb.prasadam.repository.OrderRepository;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +25,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+
+import static com.tdb.prasadam.repository.OrderSpecifications.matching;
 
 @Service
 public class OrderService {
@@ -57,6 +63,16 @@ public class OrderService {
         return orders.findById(orderId)
                 .map(OrderResponse::from)
                 .orElseThrow(() -> ApiException.notFound("Order " + orderId + " not found"));
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<OrderResponse> search(Long templeId, OrderSearchRequest request) {
+        temples.requireTemple(templeId);
+        String phone = request.phone() == null ? null : PhoneNumbers.normalise(request.phone());
+        PageRequest oldestFirst = PageRequest.of(request.page() - 1, request.size(), Sort.by("id"));
+        return PageResponse.from(
+                orders.findAll(matching(templeId, request.collectionDate(), request.status(), phone), oldestFirst),
+                OrderResponse::from);
     }
 
     private void requireNotInPast(LocalDate collectionDate) {
