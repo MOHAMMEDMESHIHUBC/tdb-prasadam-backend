@@ -1,0 +1,28 @@
+meta {
+  name: Reject zero quantity
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/temples/{{templeId}}/orders
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "devoteeName": "Anjali Nair",
+    "phone": "9876543210",
+    "collectionCounter": "Pamba",
+    "collectionDate": "{{tomorrow}}",
+    "lines": [
+      { "itemId": {{aravanaId}}, "quantity": 0 }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 400
+  res.body.fieldErrors[0].field: eq lines[0].quantity
+}

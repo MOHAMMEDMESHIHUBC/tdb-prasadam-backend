@@ -1,0 +1,28 @@
+meta {
+  name: Reject inactive item
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/temples/{{templeId}}/orders
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "devoteeName": "Anjali Nair",
+    "phone": "9876543210",
+    "collectionCounter": "Pamba",
+    "collectionDate": "{{tomorrow}}",
+    "lines": [
+      { "itemId": {{inactiveItemId}}, "quantity": 1 }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 409
+  res.body.message: contains not available
+}

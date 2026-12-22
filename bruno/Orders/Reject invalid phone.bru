@@ -1,0 +1,28 @@
+meta {
+  name: Reject invalid phone
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/temples/{{templeId}}/orders
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "devoteeName": "Anjali Nair",
+    "phone": "12345",
+    "collectionCounter": "Pamba",
+    "collectionDate": "{{tomorrow}}",
+    "lines": [
+      { "itemId": {{aravanaId}}, "quantity": 1 }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 400
+  res.body.fieldErrors[0].field: eq phone
+}

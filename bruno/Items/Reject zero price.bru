@@ -1,0 +1,23 @@
+meta {
+  name: Reject zero price
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/temples/{{templeId}}/items
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Free item {{runId}}",
+    "price": 0
+  }
+}
+
+assert {
+  res.status: eq 400
+  res.body.fieldErrors[0].field: eq price
+}

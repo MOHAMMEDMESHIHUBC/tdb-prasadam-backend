@@ -1,0 +1,23 @@
+meta {
+  name: Update item
+  type: http
+  seq: 6
+}
+
+put {
+  url: {{baseUrl}}/api/temples/{{templeId}}/items/{{appamId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Unniyappam {{runId}}",
+    "price": 50
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.name: contains Unniyappam
+}

@@ -1,2 +1,6 @@
 # Lists every changeset file in the order it runs. Add new files at the end; never edit a merged one.
-databaseChangeLog: []
+databaseChangeLog:
+  - include:
+      file: db/changelog/changes/001-create-temples-and-items.sql
+  - include:
+      file: db/changelog/changes/002-create-orders.sql

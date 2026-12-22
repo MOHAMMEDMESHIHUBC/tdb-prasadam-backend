@@ -1,0 +1,23 @@
+meta {
+  name: Reject duplicate name
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/temples/{{templeId}}/items
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Aravana {{runId}}",
+    "price": 90
+  }
+}
+
+assert {
+  res.status: eq 409
+  res.body.message: contains already has an item
+}
