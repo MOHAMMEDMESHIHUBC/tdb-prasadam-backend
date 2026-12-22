@@ -2,6 +2,7 @@ package com.tdb.prasadam.controller;
 
 import com.jayway.jsonpath.JsonPath;
 import com.tdb.prasadam.support.ApiTestBase;
+import com.tdb.prasadam.support.SqlRecorder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -24,6 +25,8 @@ class OrderSearchTest extends ApiTestBase {
 
     @Autowired
     private JdbcTemplate jdbc;
+    @Autowired
+    private SqlRecorder sql;
 
     private long item;
 
@@ -136,23 +139,36 @@ class OrderSearchTest extends ApiTestBase {
 
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
-            "id > 0 | IDX_ORDERS_TEMPLE",
-            "phone = '9000000042' | IDX_ORDERS_TEMPLE_PHONE",
-            "collection_date = DATE '2027-01-05' | IDX_ORDERS_TEMPLE_DATE",
-            "status = 'CANCELLED' | IDX_ORDERS_TEMPLE_STATUS",
-            "collection_date = DATE '2027-01-05' AND status = 'PLACED' | IDX_ORDERS_TEMPLE_DATE_STATUS"})
-    void commonSearchesUseTheirIndex(String filter, String index) {
+            "?phone=9000000042                        | 9000000042           | IDX_ORDERS_TEMPLE_PHONE",
+            "?collectionDate=2027-01-05               | 2027-01-05           | IDX_ORDERS_TEMPLE_DATE",
+            "?status=CANCELLED                        | CANCELLED            | IDX_ORDERS_TEMPLE_STATUS",
+            "?collectionDate=2027-01-05&status=PLACED | 2027-01-05,PLACED    | IDX_ORDERS_TEMPLE_DATE_STATUS"})
+    void commonSearchesUseTheirIndex(String query, String filterValues, String index) throws Exception {
         jdbc.update("""
                 INSERT INTO orders (temple_id, devotee_name, phone, collection_counter, collection_date, status,
                                     total, created_at)
                 SELECT ?, 'Devotee', CAST(9000000000 + x AS VARCHAR), 'Pamba', DATEADD(DAY, MOD(x, 30), DATE '2027-01-01'),
                        CASE WHEN MOD(x, 10) = 0 THEN 'CANCELLED' ELSE 'PLACED' END, 100, CURRENT_TIMESTAMP
                 FROM SYSTEM_RANGE(1, 3000)""", templeId);
+        List<Object> parameters = new ArrayList<>(List.of(templeId));
+        parameters.addAll(List.of(filterValues.split(",")));
+        sql.clear();
+        idsOf(query);
 
-        String plan = jdbc.queryForObject("EXPLAIN SELECT * FROM orders WHERE temple_id = " + templeId + " AND "
-                + filter + " ORDER BY id FETCH FIRST 20 ROWS ONLY", String.class);
+        List<String> searches = sql.statements().stream().filter(s -> s.contains("from orders")).toList();
 
-        assertThat(plan).contains("PUBLIC." + index + ":").doesNotContain("tableScan");
+        assertThat(searches).isNotEmpty();
+        for (String search : searches) {
+            List<Object> all = new ArrayList<>(parameters);
+            if (search.contains("fetch first")) {
+                all.addAll(List.of(0, 20));
+            }
+            String plan = jdbc.queryForObject("EXPLAIN " + search, String.class, all.toArray());
+            assertThat(plan).contains("PUBLIC." + index + ":").doesNotContain("tableScan");
+            if (search.contains("order by")) {
+                assertThat(plan).contains("/* index sorted */");
+            }
+        }
     }
 
     private List<Long> idsOf(String query) throws Exception {

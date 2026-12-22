@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -69,10 +70,25 @@ public class OrderService {
     public PageResponse<OrderResponse> search(Long templeId, OrderSearchRequest request) {
         temples.requireTemple(templeId);
         String phone = request.phone() == null ? null : PhoneNumbers.normalise(request.phone());
-        PageRequest oldestFirst = PageRequest.of(request.page() - 1, request.size(), Sort.by("id"));
+        PageRequest page = PageRequest.of(request.page() - 1, request.size(), oldestFirstInIndexOrder(request));
         return PageResponse.from(
-                orders.findAll(matching(templeId, request.collectionDate(), request.status(), phone), oldestFirst),
+                orders.findAll(matching(templeId, request.collectionDate(), request.status(), phone), page),
                 OrderResponse::from);
+    }
+
+    private static Sort oldestFirstInIndexOrder(OrderSearchRequest request) {
+        List<String> columns = new ArrayList<>(List.of("templeId"));
+        if (request.collectionDate() != null) {
+            columns.add("collectionDate");
+        }
+        if (request.status() != null) {
+            columns.add("status");
+        }
+        if (request.phone() != null) {
+            columns.add("phone");
+        }
+        columns.add("id");
+        return Sort.by(columns.toArray(String[]::new));
     }
 
     private void requireNotInPast(LocalDate collectionDate) {
