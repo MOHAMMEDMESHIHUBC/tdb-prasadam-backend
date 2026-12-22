@@ -71,6 +71,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request and every
 
 ## Conventions
 
+- The version is in `version.properties` and `pom.xml`; every PR raises it in both and adds an entry to `CHANGELOG.md`.
 - Timestamps are stored in UTC. Business dates use the zone in `app.business-zone` (`Asia/Kolkata`).
 - Liquibase owns the schema: `src/main/resources/db/changelog/db.changelog-master.yaml` includes numbered SQL changesets from `changes/`. Hibernate only validates it.
 - Every error response uses one JSON shape.

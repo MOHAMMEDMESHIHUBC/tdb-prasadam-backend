@@ -12,7 +12,7 @@
 
     <groupId>com.tdb</groupId>
     <artifactId>tdb-prasadam-backend</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>1.4.0</version>
     <name>tdb-prasadam-backend</name>
     <description>Prasadam pre-order service for a temple board</description>
 
