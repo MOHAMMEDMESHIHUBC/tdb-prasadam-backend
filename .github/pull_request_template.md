@@ -1,3 +1,5 @@
+Closes #<!-- issue number -->
+
 ## Problem
 <!-- What this PR solves (1–2 lines). -->
 
